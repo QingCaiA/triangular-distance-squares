@@ -1,0 +1,20 @@
+$ lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+$ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+exit 0
+$ lake build
+✔ [2/24] Built Tri.Fresh (8.4s)
+✔ [4/24] Built Tri.Graph (8.5s)
+✔ [6/24] Built Tri.Lower (1.0s)
+✔ [8/24] Built Tri.Upper (2.3s)
+✔ [10/24] Built Tri.Multi (2.2s)
+✔ [12/24] Built Tri.Orbit (1.3s)
+✔ [14/24] Built Tri.MultiUpper (1.6s)
+✔ [16/24] Built Tri.Exact (7.8s)
+✔ [18/24] Built Tri.Defect (1.8s)
+✔ [20/24] Built Tri.MultiLower (1.2s)
+✔ [22/24] Built Tri (1.2s)
+Build completed successfully (24 jobs).
+exit 0

@@ -1,0 +1,3 @@
+$ lake env leanchecker --fresh --verbose Tri
+replaying Tri with --fresh
+exit 0

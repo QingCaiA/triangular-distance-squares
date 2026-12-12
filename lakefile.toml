@@ -1,0 +1,6 @@
+name = "Tri"
+version = "1.0.0"
+defaultTargets = ["Tri"]
+
+[[lean_lib]]
+name = "Tri"

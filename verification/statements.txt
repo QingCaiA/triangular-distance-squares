@@ -1,0 +1,121 @@
+$ lake env lean Statements.lean
+def Tri.Edge : Int → Int → Int → Int → Prop :=
+fun a b x y => y = x + a ∨ y = x - a ∨ y = x + b ∨ y = x - b ∨ y = x + (a + b) ∨ y = x - (a + b)
+def Tri.Square : Int → Int → Int → Int → Prop :=
+fun a b x y => x ≠ y ∧ (Tri.Edge a b x y ∨ ∃ z, Tri.Edge a b x z ∧ Tri.Edge a b z y)
+def Tri.Proper : Int → Int → Nat → (Int → Int) → Prop :=
+fun a b k c => (∀ (x : Int), 0 ≤ c x ∧ c x < ↑k) ∧ ∀ (x y : Int), Tri.Square a b x y → c x ≠ c y
+def Tri.Can : Int → Int → Nat → Prop :=
+fun a b k => ∃ c, Tri.Proper a b k c
+def Tri.Exact : Int → Int → Nat → Prop :=
+fun a b k => Tri.Can a b k ∧ ∀ (n : Nat), Tri.Can a b n → k ≤ n
+def Tri.Gap : Int → Int → Int → Prop :=
+fun a b d =>
+  d = a ∨ d = b ∨ d = a + b ∨ d = b - a ∨ d = 2 * a ∨ d = 2 * b ∨ d = 2 * a + b ∨ d = a + 2 * b ∨ d = 2 * (a + b)
+def Tri.ball : Int → Int → List Int :=
+fun a b => [0, a, -a, b, -b, a + b, -(a + b)]
+def Tri.Good : Int → Int → Prop :=
+fun a b => ∀ (d : Int), Tri.Gap a b d → d % 7 ≠ 0
+def Tri.Primitive : Int → Int → Prop :=
+fun a b => ∃ u v, u * a + v * b = 1
+def Tri.Seven : Int → Int → Prop :=
+fun a b => a % 7 ≠ 0 ∧ ((b - 2 * a) % 7 = 0 ∨ (b - 4 * a) % 7 = 0)
+def Tri.value : Int → Int → Nat :=
+fun a b => if b = 3 then 9 else if Tri.Seven a b then 7 else 8
+def Tri.Slope : Int → Int → Int → Int → Prop :=
+fun a b p q => 0 < q ∧ ∀ (d : Int), Tri.Gap a b d → Tri.Safe q (p * d)
+def Tri.Safe : Int → Int → Prop :=
+fun q w => ∃ j, q ≤ w - 8 * q * j ∧ w - 8 * q * j ≤ 7 * q
+def Tri.paint : Int → Int → Int → Int :=
+fun p q x => p * x / q % 8
+def Tri.Period : (Int → Int) → Int → Prop :=
+fun c d => ∀ (x : Int), c (x + d) = c x
+def Tri.Packing : Int → Int → (Int → Int) → Prop :=
+fun a b f => (∀ (x : Int), 0 ≤ f x ∧ f x ≤ 1) ∧ ∀ (x y : Int), Tri.Square a b x y → f x = 1 → f y = 1 → False
+def Tri.hits : Int → Int → (Int → Int) → Int → Int :=
+fun a b f x => (List.map (fun t => f (x + t)) (Tri.ball a b)).sum
+def Tri.Multi : Int → Int → Int → Int → Prop :=
+fun a b p q =>
+  0 < q ∧
+    q ≤ p ∧
+      ∃ F,
+        (∀ (x : Int), (F x).Nodup) ∧
+          (∀ (x : Int), ↑(F x).length = q) ∧
+            (∀ (x t : Int), t ∈ F x → 0 ≤ t ∧ t < p) ∧
+              ∀ (x y : Int), Tri.Square a b x y → ∀ (t : Int), t ∈ F x → t ∈ F y → False
+Tri.hits_le {a b : Int} (ha : 0 < a) (hab : a < b) {f : Int → Int} (h : Tri.Packing a b f) (x : Int) :
+  Tri.hits a b f x ≤ 1
+'Tri.hits_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.local_defect {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hn : ¬Tri.Seven a b) {f : Int → Int}
+  (h : Tri.Packing a b f) (l : Int) : ∃ y, l ≤ y ∧ y < l + (12 * a + 19 * b) ∧ Tri.hits a b f y = 0
+'Tri.local_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.good_iff (a b : Int) : Tri.Good a b ↔ Tri.Seven a b
+'Tri.good_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.primitive_exact {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) : Tri.Exact a b (Tri.value a b)
+'Tri.primitive_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.scale_can {g a b : Int} (hg : 0 < g) (k : Nat) : Tri.Can (g * a) (g * b) k ↔ Tri.Can a b k
+'Tri.scale_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.all_pairs (a b : Nat) (ha : 0 < a) (hab : a < b) : Tri.Exact (↑a) (↑b) (Tri.value ↑(a / a.gcd b) ↑(b / a.gcd b))
+'Tri.all_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.original (t : Int) (ht : 3 ≤ t) : Tri.Exact 1 t (if t = 3 then 9 else if t % 7 = 2 ∨ t % 7 = 4 then 7 else 8)
+'Tri.original' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.seven_shift (B : List Int) (hlen : B.length = 7) (f : Int → Int) (hf : ∀ (x : Int), 0 ≤ f x ∧ f x ≤ 1)
+  (hone : ∀ (x : Int), (List.map (fun b => f (x + b)) B).sum = 1) (x a b : Int) (ha : a ∈ B) (hb : b ∈ B) :
+  f (x + 7 * a) = f (x + 7 * b)
+'Tri.seven_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.local_seven_shift (B : List Int) (hlen : B.length = 7) (s : Int) (hs : 0 < s)
+  (hbnd : ∀ (b : Int), b ∈ B → -s ≤ b ∧ b ≤ s) (f : Int → Int) (hf : ∀ (x : Int), 0 ≤ f x ∧ f x ≤ 1) (x : Int)
+  (hone : ∀ (y : Int), x - 6 * s ≤ y → y ≤ x + 6 * s → (List.map (fun b => f (y + b)) B).sum = 1) (a b : Int)
+  (ha : a ∈ B) (hb : b ∈ B) : f (x + 7 * a) = f (x + 7 * b)
+'Tri.local_seven_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.gap_pos {a b d : Int} (ha : 0 < a) (hab : a < b) (hd : Tri.Gap a b d) : 0 < d
+'Tri.gap_pos' depends on axioms: [propext, Quot.sound]
+Tri.square_of_gap {a b d : Int} (ha : 0 < a) (hab : a < b) (hd : Tri.Gap a b d) (x : Int) : Tri.Square a b x (x + d)
+'Tri.square_of_gap' depends on axioms: [propext, Quot.sound]
+Tri.gap_of_square {a b x y : Int} (h : Tri.Square a b x y) : Tri.Gap a b (y - x) ∨ Tri.Gap a b (x - y)
+'Tri.gap_of_square' depends on axioms: [propext, Quot.sound]
+Tri.proper_of_gap {a b : Int} {k : Nat} {c : Int → Int} (hc : ∀ (x : Int), 0 ≤ c x ∧ c x < ↑k)
+  (hg : ∀ (x d : Int), Tri.Gap a b d → c x ≠ c (x + d)) : Tri.Proper a b k c
+'Tri.proper_of_gap' depends on axioms: [propext, Quot.sound]
+Tri.can_mono {a b : Int} {j k : Nat} (hj : Tri.Can a b j) (h : j ≤ k) : Tri.Can a b k
+'Tri.can_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.bezout (x y : Nat) : ∃ u v, u * ↑x + v * ↑y = ↑(x.gcd y)
+'Tri.bezout' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.primitive_of_gcd {a b : Nat} (h : a.gcd b = 1) : Tri.Primitive ↑a ↑b
+'Tri.primitive_of_gcd' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.seven_lower {a b : Int} (ha : 0 < a) (hab : a < b) {k : Nat} (h : Tri.Can a b k) : 7 ≤ k
+'Tri.seven_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.Period.mul {c : Int → Int} {d : Int} (h : Tri.Period c d) (n : Int) : Tri.Period c (n * d)
+'Tri.Period.mul' depends on axioms: [propext, Quot.sound]
+Tri.seven_period {a b : Int} {c : Int → Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b)
+  (h : Tri.Proper a b 7 c) : Tri.Period c 7
+'Tri.seven_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.seven_iff {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) : Tri.Can a b 7 ↔ Tri.Good a b
+'Tri.seven_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.nine_exact {a : Int} (ha : 0 < a) (hab : a < 3) : Tri.Exact a 3 9
+'Tri.nine_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.multi_lower {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hn : ¬Tri.Seven a b) {p q : Int}
+  (hm : Tri.Multi a b p q) : p ≤ (12 * a + 19 * b) * (p - 7 * q)
+'Tri.multi_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.multi_upper {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) :
+  Tri.Multi a b (2 * a + 3 * b) ((2 * a + 3 * b) / 7)
+'Tri.multi_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.window_period {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (f : Int → Int)
+  (h : ∀ (x : Int), 0 ≤ x → x < 7 * b → f (x + 7 * a) = f x ∧ f (x + 7 * b) = f x) (x y : Int) (hx : 0 ≤ x) (hy : 0 ≤ y)
+  (hx' : x < 7 * (a + b)) (hy' : y < 7 * (a + b)) (he : x % 7 = y % 7) : f x = f y
+'Tri.window_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.slope_proper {a b p q : Int} (h : Tri.Slope a b p q) : Tri.Proper a b 8 (Tri.paint p q)
+'Tri.slope_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.slope_exists {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hb : b ≠ 3) :
+  ∃ p q, (q = a + b ∨ q = 15 ∧ (p = 56 ∨ p = 32)) ∧ Tri.Slope a b p q
+'Tri.slope_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.eight_upper {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hb : b ≠ 3) : Tri.Can a b 8
+'Tri.eight_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.short_period {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hb : b ≠ 3) :
+  ∃ c r, Tri.Proper a b 8 c ∧ Tri.Period c r ∧ 0 < r ∧ r ≤ 8 * (a + b)
+'Tri.short_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tri.multi_bounds {a b : Int} (ha : 0 < a) (hab : a < b) (hp : Tri.Primitive a b) (hn : ¬Tri.Seven a b) :
+  (∀ (p q : Int), Tri.Multi a b p q → 7 * q ≤ (12 * a + 19 * b - 1) * (p - 7 * q)) ∧
+    ∃ p q, Tri.Multi a b p q ∧ (a + b) * (p - 7 * q) ≤ 21 * q
+'Tri.multi_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
