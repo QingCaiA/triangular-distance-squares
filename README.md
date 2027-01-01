@@ -2,6 +2,10 @@
 
 [中文说明](RESULTS.zh-CN.md) · [Proof and theorem map](PROOF.md) · [Prior work and search limits](PRIORITY.md) · [Kernel log](verification/replay.txt)
 
+For any pair of positive integers $a<b$, the square of the integer distance graph with steps $a,b,a+b$ needs exactly seven, eight or nine colors. The classification uses the reduced steps after division by their greatest common divisor.
+
+## Consecutive larger steps
+
 **The first problem in Section 6 of [Benmedjdoub, Sopena and Bouchemakh](https://arxiv.org/pdf/1602.09111#page=12) has the following answer.** Join integers whose absolute difference is in $\{1,t,t+1\}$, with $t\ge 3$. Vertices at graph distance one or two must receive distinct colors.
 
 | Parameter | Minimum number of colors |
@@ -22,7 +26,7 @@ Start with **any** positive integers $A<B$ and steps $\{A,B,A+B\}$. Put $g=\gcd(
 
 [`Tri.all_pairs`](Tri/Exact.lean) covers disconnected graphs as well. For a primitive pair, every seven-coloring has period seven. For $b\ne3$ there is an eight-coloring of period at most $8(a+b)$. The construction uses $\lfloor px/q\rfloor\bmod 8$ with an explicitly chosen rational slope. See [`Tri.slope_exists`](Tri/Upper.lean) and [`Tri.short_period`](Tri.lean). The period bound is a guarantee for this construction. Its optimality is not claimed.
 
-## How far above seven must multicolorings be?
+## Lower bounds for multiple colorings
 
 Here $0<a<b$ are coprime and the seven-color test fails. Give each vertex $q>0$ distinct labels from $p$ labels, with disjoint lists at distances one and two. Put $W=12a+19b$.
 
